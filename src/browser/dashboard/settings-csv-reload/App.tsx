@@ -9,6 +9,7 @@ function uploadLabel(status: Status): string {
 }
 
 export function CsvReloadPanel() {
+  const teamsFromHivee = useReloadButton('reloadTeamsFromHivee');
   const teamsFromSheets = useReloadButton('reloadTeamsFromSheets');
   const teams = useReloadButton('reloadTeamsCsv');
   const [uploadStatus, setUploadStatus] = useState<Status>('idle');
@@ -47,6 +48,13 @@ export function CsvReloadPanel() {
         編集内容はすべて破棄されます。
       </p>
       <div style={{ display: 'flex', gap: '8px' }}>
+        <button
+          onClick={teamsFromHivee.handle}
+          disabled={teamsFromHivee.status === 'loading'}
+          className="btn btn-reload"
+        >
+          {statusLabel(teamsFromHivee.status, 'Hiveeから再読込')}
+        </button>
         <button
           onClick={teamsFromSheets.handle}
           disabled={teamsFromSheets.status === 'loading'}

@@ -16,6 +16,12 @@ export type MessageMap = {
    */
   reloadTeamsFromSheets: { error: string };
 
+  /**
+   * Hivee（data/hivee.json の eventUrl のイベント出場者）から teamsPool を再読み込み。
+   * 読み込みに失敗した場合・チームが 0 件の場合 teamsPool は変更されない。
+   */
+  reloadTeamsFromHivee: { error: string };
+
   /** teamsPool 内の 1 チームを ID キーで部分更新する */
   updateTeam: {
     data: {

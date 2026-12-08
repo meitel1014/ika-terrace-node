@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import type { NodeCG } from './nodecg';
 import { loadTeamsPoolFromCsv, parseTeamsPoolFromCsvText } from './loadTeams';
 import { loadTeamsFromSheets } from './loadTeamsFromSheets';
+import { loadTeamsFromHivee } from './loadTeamsFromHivee';
 import { createWeaponImageMiddleware } from './serveWeaponImages';
 import { createCastIconMiddleware } from './serveCastIcons';
 import { createStageIconMiddleware } from './serveStageIcons';
@@ -70,10 +71,16 @@ export default (nodecg: NodeCG) => {
     }
   });
 
-  // 初回起動時のみ teamsPool を初期化。Googleスプレッドシートを優先し、
-  // 読み込めない場合（未設定・認証失敗等）は data/teams.csv にフォールバックする。
+  // 初回起動時のみ teamsPool を初期化。Hivee → Googleスプレッドシート → data/teams.csv の順に試し、
+  // 読み込めない場合（未設定・認証失敗・0件等）は次の取得元へフォールバックする。
   if ((teamsPoolRep.value ?? []).length === 0) {
     void (async () => {
+      const fromHivee = await loadTeamsFromHivee(log);
+      if (fromHivee) {
+        teamsPoolRep.value = fromHivee;
+        log.info(`Loaded teams from Hivee: ${fromHivee.length}`);
+        return;
+      }
       const fromSheets = await loadTeamsFromSheets(log);
       if (fromSheets && fromSheets.length > 0) {
         teamsPoolRep.value = fromSheets;
@@ -427,6 +434,20 @@ export default (nodecg: NodeCG) => {
       } else {
         log.warn('reloadTeamsFromSheets: スプレッドシート読み込みに失敗（teamsPoolは変更なし）');
         if (ack && !ack.handled) ack('スプレッドシート読み込みに失敗しました');
+      }
+    })();
+  });
+
+  nodecg.listenFor('reloadTeamsFromHivee', (_data, ack) => {
+    void (async () => {
+      const loaded = await loadTeamsFromHivee(log);
+      if (loaded) {
+        teamsPoolRep.value = loaded;
+        log.info(`Reloaded teams from Hivee: ${loaded.length}`);
+        if (ack && !ack.handled) ack(null);
+      } else {
+        log.warn('reloadTeamsFromHivee: Hivee 読み込みに失敗（teamsPoolは変更なし）');
+        if (ack && !ack.handled) ack('Hivee からの読み込みに失敗しました');
       }
     })();
   });

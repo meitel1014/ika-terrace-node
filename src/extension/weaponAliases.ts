@@ -39,6 +39,40 @@ export function splitWeaponNames(raw: string): string[] {
     .filter((s) => s.length > 0);
 }
 
+const WEAPON_ID_PREFIX = 'Path_Wst_';
+
+/**
+ * weapon_aliases.csv の id から、Hivee のブキコード → id の Map を構築する。
+ * Hivee のコード（例 `shooter_normal_00`）はゲーム内部名を英小文字にしたもので、
+ * id（例 `Path_Wst_Shooter_Normal_00`）から `Path_Wst_` を除いて小文字化した値と一致する。
+ */
+export function buildHiveeCodeMap(aliasMap: Map<string, string>): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const id of aliasMap.values()) {
+    if (!id.startsWith(WEAPON_ID_PREFIX)) continue;
+    map.set(id.slice(WEAPON_ID_PREFIX.length).toLowerCase(), id);
+  }
+  return map;
+}
+
+/** Hivee のブキ（コード + 日本語名）の配列を id の配列に変換する。未マッチはログ警告のうえ除外する。 */
+export function resolveWeaponIdsFromHiveeCodes(
+  weapons: { code: string; name: string }[],
+  codeMap: Map<string, string>,
+  log: Log,
+): string[] {
+  const ids: string[] = [];
+  for (const { code, name } of weapons) {
+    const id = codeMap.get(code.toLowerCase());
+    if (id) {
+      ids.push(id);
+    } else {
+      log.warn(`[weaponAliases] Hivee のブキコード "${code}"（${name}）が weapon_aliases.csv に見つかりません`);
+    }
+  }
+  return ids;
+}
+
 /** 武器名（ja）の配列を、weapon_aliases.csv の id（画像ファイル名）の配列に変換する。未マッチはログ警告のうえ除外する。 */
 export function resolveWeaponIds(
   weaponNames: string[],
