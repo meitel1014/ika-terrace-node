@@ -92,8 +92,8 @@
 .roster-comment-box {
   position: absolute;
   top: 897px;
-  left: 200px;
-  width: 1650px;
+  left: 155px;
+  width: 1600px;
   height: 96px; /* 縦中央寄せの基準。要調整 */
   display: flex;
   align-items: center;
