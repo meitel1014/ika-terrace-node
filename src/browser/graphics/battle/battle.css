@@ -34,7 +34,7 @@
 /* 左上: チーム名ブロック */
 .battle-team-names {
   position: absolute;
-  top: 113px;
+  top: 115px;
   left: 55px;
   height: 140px;
 }
@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   width: 280px;
-  height: 70px;
+  height: 71px;
   font-size: 36px;
   line-height: 1.0;
 }
@@ -75,7 +75,7 @@
 .battle-win-count {
   position: absolute;
   left: 256px;
-  top: 44%;
+  top: 40%;
   transform: translateY(-50%);
   margin-left: 24px;
   width: 1.2em;
