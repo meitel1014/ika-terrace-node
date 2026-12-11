@@ -25,19 +25,41 @@ const hiveeCharacterSchema = z.object({
   name: z.string(),
 });
 
+const hiveeAnswerSchema = z.object({
+  /** 記入欄の質問文（主催者が設定したもの） */
+  question: z.string(),
+  /** 記入欄の種類。text / number / checkbox / characters */
+  type: z.string(),
+  /**
+   * 主催者がこの記入欄を参加者一覧に公開しているか。
+   * false の回答は本人と運営だけが見られる情報のため、配信に出してはならない（Hivee 利用条件）。
+   */
+  public: z.boolean(),
+  /** 回答。自由記入・数値は 1 件、選択式は選んだ選択肢 */
+  values: z.array(z.string()),
+});
+
 const hiveeEntrantSchema = z.object({
   id: z.string(),
   display_name: z.string(),
   /** 配信管理で設定した配信用の表示名。API キーありの場合のみ。未設定は null */
   stream_name: z.string().nullish(),
   is_team: z.boolean(),
+  /** 本人が公開プロフィールに登録した X の ID（`@` なし）。未登録・ゲスト・退会済みは null */
+  x_handle: z.string().nullish(),
   /** チームのメンバーの参加者 ID。メンバー本人も同じ応答に個人エントリーとして含まれる */
   member_ids: z.array(z.string()),
   /** 参加登録で回答した使用ブキ（最大3、先頭がメイン）。チーム自身は常に空 */
   characters: z.array(hiveeCharacterSchema),
+  /**
+   * 参加者記入欄の回答（未回答の欄は含まない）。「チームで1つ」の欄はチーム自身のエントリーに付く。
+   * 「参加者情報の参照を許可する」で発行した API キーでのみ返り、それ以外は null。
+   */
+  answers: z.array(hiveeAnswerSchema).nullish(),
 });
 
 export type HiveeCharacter = z.infer<typeof hiveeCharacterSchema>;
+export type HiveeAnswer = z.infer<typeof hiveeAnswerSchema>;
 export type HiveeEntrant = z.infer<typeof hiveeEntrantSchema>;
 
 const envelope = <T extends z.ZodTypeAny>(data: T) => z.object({ data });

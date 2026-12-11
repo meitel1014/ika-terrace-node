@@ -92,9 +92,9 @@ Replicant は NodeCG の `db/` に自動永続化される。編集内容はプ�
 | `team.id` | 読み込み時に割り振る**連番文字列**（"1","2","3"...）。Replicant 内の検索キー。変更不可。 |
 | `team.name` | チーム名原本。編集禁止。**Graphic 以外**（Dashboard 表示）で使う。 |
 | `team.viewname` | 表示用チーム名。`<br>` 等の HTML タグを含む場合がある。Dashboard から自由編集可。**Graphic でのみ使う**。Hivee 由来は `stream_name`（配信用の表示名。未設定なら `name`）。 |
-| `team.comment` | 意気込み。申請フォームの「意気込み」/「コメント」を含む列由来。`<br>` 等の HTML タグを含む場合がある。Dashboard から自由編集可。`team-roster-*` Graphic でメンバー一覧の下に表示。Hivee 由来は空文字（API v1 に記入欄の回答が無いため、Dashboard で転記する）。 |
+| `team.comment` | 意気込み。申請フォームの「意気込み」/「コメント」を含む列由来。`<br>` 等の HTML タグを含む場合がある。Dashboard から自由編集可。`team-roster-*` Graphic でメンバー一覧の下に表示。Hivee 由来は質問文に「意気込み」/「コメント」を含む記入欄の回答（参加者一覧に公開しているもののみ）。 |
 | `team.players[].name` | プレイヤー名。Dashboard から編集可。Hivee 由来はメンバーの `stream_name`（未設定なら `display_name`）。 |
-| `team.players[].xId` | X(Twitter) ID の生値（`@`の有無は問わない）。CSV・Hivee 由来の場合は空文字。表示側で`@`を正規化して付与する。 |
+| `team.players[].xId` | X(Twitter) ID の生値（`@`の有無は問わない）。CSV由来の場合は空文字。Hivee 由来はメンバーの `x_handle`（公開プロフィールに未登録なら空文字）。表示側で`@`を正規化して付与する。 |
 | `team.players[].weapons` | 持ちブキ（`data/weapon_aliases.csv` の `id` 列）の配列。CSV由来の場合は空配列。表示は先頭から最大3件。 |
 
 読み込み直後は `viewname === name`（Hivee で `stream_name` が設定されている場合を除く）。Graphic 以外で `team.viewname` を参照していたら `team.name` に修正すること。
@@ -210,7 +210,7 @@ CSV・data/ 仕様: [data/CLAUDE.md](data/CLAUDE.md)
 
 ## 重要な挙動メモ
 
-- **Hivee 連携**: API v1（読み取り専用）の `GET /resolve` → `GET /events/{id}/entrants` でチームを構築。認証は `data/credentials/hivee_apikey.txt` の API キー（中身は読み取り禁止）。X ID・意気込みは API に無いため空。詳細仕様は [data/CLAUDE.md](data/CLAUDE.md) 参照。
+- **Hivee 連携**: API v1（読み取り専用）の `GET /resolve` → `GET /events/{id}/entrants` でチームを構築。認証は `data/credentials/hivee_apikey.txt` の API キー（中身は読み取り禁止）。X ID は `x_handle`、意気込みは記入欄の回答（`answers`。「参加者情報の参照を許可する」で発行したキーが必要）から取る。`public: false` の回答は Hivee 利用条件により配信に出さない。詳細仕様は [data/CLAUDE.md](data/CLAUDE.md) 参照。
 - **Googleスプレッドシート連携**: 認証はGCPサービスアカウント（鍵は `data/credentials/` 配下の最初の `.json` を自動検出、中身は読み取り禁止）。詳細仕様は [data/CLAUDE.md](data/CLAUDE.md) 参照。
 - **武器画像配信**: `GET /bundles/ika-terrace-node/weapon-images/{id}.png`（`serveWeaponImages.ts`、パストラバーサル対策済み）。
 - **キャストアイコン配信**: `GET /bundles/ika-terrace-node/cast-icons/{キャスト名}`（`serveCastIcons.ts`）。ファイル名が日本語かつ拡張子不定のため、拡張子を除いた basename 一致でディレクトリを走査して配信する。
